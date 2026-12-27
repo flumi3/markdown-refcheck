@@ -1,7 +1,9 @@
 import os
 import re
 import logging
+import threading
 import requests
+from concurrent.futures import Future, TimeoutError as FutureTimeoutError
 from functools import lru_cache
 
 from refcheck.settings import settings
@@ -9,6 +11,8 @@ from refcheck.parsers import Reference
 from refcheck.utils import MAX_FILE_SIZE, is_special_file
 
 logger = logging.getLogger()
+
+REMOTE_DEADLINE = 15  # Seconds that checking one remote reference may take in total
 
 
 def _no_auth(request: requests.PreparedRequest) -> requests.PreparedRequest:
@@ -20,7 +24,7 @@ def _no_auth(request: requests.PreparedRequest) -> requests.PreparedRequest:
     return request
 
 
-def send_head_request(url: str) -> requests.Response:
+def _send_head_request(url: str) -> requests.Response:
     """Request a remote reference without exposing the user's stored credentials."""
     if settings.insecure:
         requests.packages.urllib3.disable_warnings()  # type: ignore
@@ -32,6 +36,28 @@ def send_head_request(url: str) -> requests.Response:
         raise
     except ValueError as e:  # Some malformed URLs are not handled by requests
         raise requests.exceptions.InvalidURL(e) from e
+
+
+def send_head_request(url: str) -> requests.Response:
+    """Request a remote reference and give up after REMOTE_DEADLINE seconds.
+
+    The timeout of requests only limits each single wait for data. A server that keeps sending a few
+    bytes at a time could block the check for hours. A blocked request cannot be cancelled, so it
+    runs in a daemon thread, which is abandoned at the deadline and does not delay the exit.
+    """
+    result: Future[requests.Response] = Future()
+
+    def run() -> None:
+        try:
+            result.set_result(_send_head_request(url))
+        except Exception as e:
+            result.set_exception(e)
+
+    threading.Thread(target=run, daemon=True).start()
+    try:
+        return result.result(timeout=REMOTE_DEADLINE)
+    except FutureTimeoutError as e:
+        raise requests.exceptions.Timeout(f"No response within {REMOTE_DEADLINE} seconds") from e
 
 
 def is_valid_remote_reference(url: str) -> bool:

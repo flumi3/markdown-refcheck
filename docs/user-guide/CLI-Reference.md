@@ -12,16 +12,16 @@ refcheck [OPTIONS] [PATH ...]
 
 ## Options
 
-| Option                  | Description                                                                                                   |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `-h`, `--help`          | Show help message and exit.                                                                                   |
-| `-e`, `--exclude [...]` | Exclude files or directories from checking.                                                                   |
-| `-cm`, `--check-remote` | Validate remote HTTP/HTTPS URLs (skipped by default). Uses HEAD requests with a 5s timeout.                   |
-| `--insecure`            | Do not verify TLS certificates of remote URLs, e.g. for sites with self-signed certificates.                  |
-| `-nc`, `--no-color`     | Disable colored output. Useful for CI/CD or redirecting to files.                                             |
-| `-v`, `--verbose`       | Enable verbose logging (file parsing details, validation steps, HTTP info).                                   |
-| `--allow-absolute`      | Allow absolute path references like `/docs/file.md`. Without this flag, absolute paths are flagged as broken. |
-|  `-q`, `--quiet`        | Suppress all output except for broken reference details. Overrides other output options.                      |
+| Option                  | Description                                                                                                          |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `-h`, `--help`          | Show help message and exit.                                                                                          |
+| `-e`, `--exclude [...]` | Exclude files or directories from checking.                                                                          |
+| `-cm`, `--check-remote` | Validate remote HTTP/HTTPS URLs (skipped by default). Uses HEAD requests with a 5s timeout and at most 15s per link. |
+| `--insecure`            | Do not verify TLS certificates of remote URLs, e.g. for sites with self-signed certificates.                         |
+| `-nc`, `--no-color`     | Disable colored output. Useful for CI/CD or redirecting to files.                                                    |
+| `-v`, `--verbose`       | Enable verbose logging (file parsing details, validation steps, HTTP info).                                          |
+| `--allow-absolute`      | Allow absolute path references like `/docs/file.md`. Without this flag, absolute paths are flagged as broken.        |
+|  `-q`, `--quiet`        | Suppress all output except for broken reference details. Overrides other output options.                             |
 
 ## Remote Checks
 
