@@ -3,15 +3,16 @@ name: Build Validation
 on:
   workflow_dispatch:
   pull_request:
+    types: [opened, synchronize, reopened, edited]
     branches: [main]
-  pull_request_target:
-    types: [edited]
-    branches: [main]
+
+permissions:
+  contents: read
 
 jobs:
   validate-pr-title:
     runs-on: ubuntu-latest
-    if: github.event_name == 'pull_request' || github.event_name == 'pull_request_target'
+    if: github.event_name == 'pull_request'
     steps:
       - uses: actions/checkout@v4
 
@@ -23,18 +24,13 @@ jobs:
       - name: Install commitizen
         run: pip install commitizen
 
-      - name: Get current PR title dynamically
-        id: pr_title
-        run: |
-          PR_TITLE=$(gh pr view ${{ github.event.pull_request.number }} --json title -q .title)
-          echo "title=$PR_TITLE" >> $GITHUB_OUTPUT
-          echo "Fetched PR #${{ github.event.pull_request.number }} title: $PR_TITLE"
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
+      # The PR title is untrusted input. Pass it through an environment variable and never
+      # interpolate it into the script with ${{ }}, which would allow shell injection.
       - name: Check PR title with Commitizen
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
         run: |
-          cz check --message "${{ steps.pr_title.outputs.title }}" || 
+          cz check --message "$PR_TITLE" ||
           (echo "Invalid PR title! Use Conventional Commit format (e.g., 'feat: add X'). Refer to CONTRIBUTING.md for guidelines." && exit 1)
 
   validate-commit-messages:
