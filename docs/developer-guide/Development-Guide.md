@@ -47,12 +47,14 @@ make help            # Show all available commands
   `inline_links`.
 - **`validators.py`** — `file_exists()` handles relative, Windows backslash, and absolute paths.
   `is_valid_markdown_reference()` validates `.md` files and header anchors. Remote checks use
-  `requests.head()` with 5s timeout.
+  `send_head_request()`, which verifies TLS certificates and never sends `.netrc` credentials.
 - **`settings.py`** — Properties only (no setters), initialized once from CLI args. Returns empty
   defaults when running under pytest.
 
 ## Project Conventions
 
+- **Untrusted input**: Markdown content and file names may come from untrusted pull requests. Pass
+  them through `sanitize_output()` before printing.
 - **Path handling**: `os.path` (not `pathlib`), normalize with `os.path.abspath()`
 - **Logging**: Module-level `logger = logging.getLogger()`, setup via `log_conf.py`
 - **Color output**: `print_red()`, `print_green()`, `print_yellow()` in `utils.py` — respect

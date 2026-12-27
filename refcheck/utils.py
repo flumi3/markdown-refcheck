@@ -1,4 +1,5 @@
 import os
+import re
 import logging
 
 from refcheck.settings import settings
@@ -18,19 +19,67 @@ CHECK_IGNORE_DEFAULTS = [
     ".pytest_cache/",
 ]
 
+# Upper limit for the number of characters read from a single file
+MAX_FILE_SIZE = 10 * 1024 * 1024
+
+# Control characters (except tabs), line separators, zero-width characters and characters that
+# change the text direction. Joiners are allowed, since some scripts and emojis need them.
+UNSAFE_CHARACTER_PATTERN = re.compile(
+    r"[\x00-\x08\x0a-\x1f\x7f-\x9f\u061c\u200b\u200e\u200f\u2028-\u202e\u2060\u2066-\u2069\ufeff]"
+)
+# CI logging commands that are recognized anywhere in a line, e.g. ##vso[...] or ##[...]
+INLINE_CI_COMMAND_PATTERN = re.compile(r"##(?=\w*\[)")
+# CI logging commands that are recognized at the start of a line, e.g. ::error::
+LEADING_CI_COMMAND_PATTERN = re.compile(r"^(\s*):(?=:)")
+
+
+def sanitize_output(text: str) -> str:
+    """Make untrusted text safe to print on a single line of a terminal or CI log."""
+    text = UNSAFE_CHARACTER_PATTERN.sub(
+        lambda match: match.group(0).encode("unicode_escape").decode("ascii"), text
+    )
+    text = INLINE_CI_COMMAND_PATTERN.sub("# #", text)
+    return LEADING_CI_COMMAND_PATTERN.sub(r"\1: ", text)
+
+
+def is_special_file(path: str) -> bool:
+    """Check if a path exists but is not a regular file, e.g. a device, pipe or directory."""
+    return os.path.exists(path) and not os.path.isfile(path)
+
+
+def _read_ignore_file() -> list[str] | None:
+    """Return the lines of the .refcheckignore file, or None if there is no usable file."""
+    # The exclusions are printed, so a symbolic link could reveal the content of any other file
+    if os.path.islink(IGNORE_FILE):
+        logger.warning(f"Not using {IGNORE_FILE}, because it is a symbolic link.")
+        return None
+    if not os.path.isfile(IGNORE_FILE):
+        logger.info(f"Could not find {IGNORE_FILE}.")
+        return None
+
+    logger.info(f"Reading exclusions from {IGNORE_FILE}...")
+    try:
+        with open(IGNORE_FILE, "r", encoding="utf-8") as file:
+            content = file.read(MAX_FILE_SIZE + 1)
+    except (OSError, UnicodeDecodeError) as e:
+        logger.warning(f"Could not read {IGNORE_FILE}: {e}")
+        return None
+    if len(content) > MAX_FILE_SIZE:
+        logger.warning(f"Not using {IGNORE_FILE}, because it is too large.")
+        return None
+    return [line.strip() for line in content.split("\n") if line.strip()]
+
 
 def load_exclusion_patterns() -> list[str]:
     """Read exclusions from the .refcheckignore file."""
-    if not os.path.isfile(IGNORE_FILE):
-        logger.info(f"Could not find {IGNORE_FILE}. Using default exclusions.")
+    exclusions = _read_ignore_file()
+    if exclusions is None:
+        logger.info("Using default exclusions.")
         exclusions = CHECK_IGNORE_DEFAULTS
-    else:
-        logger.info(f"Reading exclusions from {IGNORE_FILE}...")
-        with open(IGNORE_FILE, "r", encoding="utf-8") as file:
-            exclusions = [line.strip() for line in file if line.strip()]
 
     ui_print(
-        f"[!] WARNING: Skipping these files and directories: {exclusions}", color_fn=print_yellow
+        sanitize_output(f"[!] WARNING: Skipping these files and directories: {exclusions}"),
+        color_fn=print_yellow,
     )
     return exclusions
 
@@ -54,7 +103,9 @@ def get_markdown_files_from_dir(root_dir: str, exclude: list[str] | None = None)
     """Traverse the directory to get all markdown files."""
     if exclude is None:
         exclude = []
-    ui_print(f"[+] Searching for markdown files in {os.path.abspath(root_dir)} ...")
+    ui_print(
+        sanitize_output(f"[+] Searching for markdown files in {os.path.abspath(root_dir)} ...")
+    )
     exclude_set = set(os.path.normpath(path) for path in exclude)
     markdown_files = []
 
@@ -68,6 +119,14 @@ def get_markdown_files_from_dir(root_dir: str, exclude: list[str] | None = None)
             file_path = os.path.join(subdir, file)
             file_path_norm = os.path.normpath(file_path)
             if file.endswith(".md") and file_path_norm not in exclude_set:
+                if is_special_file(file_path):
+                    ui_print(
+                        sanitize_output(
+                            f"[!] Warning: Skipping {file_path_norm}: not a regular file."
+                        ),
+                        color_fn=print_yellow,
+                    )
+                    continue
                 markdown_files.append(file_path_norm)
 
     return markdown_files
@@ -94,7 +153,8 @@ def get_markdown_files_from_args(paths: list[str], exclude: list[str] | None = N
                 markdown_files.add(norm_path)
         else:
             ui_print(
-                f"[!] Warning: {path} is not a valid file or directory.", color_fn=print_yellow
+                sanitize_output(f"[!] Warning: {path} is not a valid file or directory."),
+                color_fn=print_yellow,
             )
 
     return list(markdown_files)

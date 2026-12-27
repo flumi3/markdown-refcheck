@@ -17,6 +17,7 @@ class TestSettings:
         assert settings.paths == []
         assert settings.verbose is False
         assert settings.check_remote is False
+        assert settings.insecure is False
         assert settings.no_color is False
         assert settings.allow_absolute is False
         assert settings.exclude == []
@@ -34,6 +35,7 @@ class TestSettings:
             mock_args.paths = ["file.md"]
             mock_args.verbose = True
             mock_args.check_remote = True
+            mock_args.insecure = True
             mock_args.no_color = True
             mock_args.allow_absolute = True
             mock_args.exclude = ["node_modules"]
@@ -43,6 +45,7 @@ class TestSettings:
                 assert settings.paths == ["file.md"]
                 assert settings.verbose is True
                 assert settings.check_remote is True
+                assert settings.insecure is True
                 assert settings.no_color is True
                 assert settings.allow_absolute is True
                 assert settings.exclude == ["node_modules"]

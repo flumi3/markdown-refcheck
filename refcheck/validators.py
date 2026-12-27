@@ -2,20 +2,42 @@ import os
 import re
 import logging
 import requests
+from functools import lru_cache
 
 from refcheck.settings import settings
 from refcheck.parsers import Reference
-
-# Disable verify warnings for HTTPS requests
-requests.packages.urllib3.disable_warnings()  # type: ignore
+from refcheck.utils import MAX_FILE_SIZE, is_special_file
 
 logger = logging.getLogger()
+
+
+def _no_auth(request: requests.PreparedRequest) -> requests.PreparedRequest:
+    """Leave a request without credentials.
+
+    Without an explicit auth handler, requests sends matching credentials from the user's .netrc
+    file to any host that a Markdown file links to.
+    """
+    return request
+
+
+def send_head_request(url: str) -> requests.Response:
+    """Request a remote reference without exposing the user's stored credentials."""
+    if settings.insecure:
+        requests.packages.urllib3.disable_warnings()  # type: ignore
+    try:
+        url_credentials = requests.utils.get_auth_from_url(url)  # e.g. https://user:password@host
+        auth = url_credentials if any(url_credentials) else _no_auth
+        return requests.head(url, timeout=5, verify=not settings.insecure, auth=auth)
+    except requests.exceptions.RequestException:
+        raise
+    except ValueError as e:  # Some malformed URLs are not handled by requests
+        raise requests.exceptions.InvalidURL(e) from e
 
 
 def is_valid_remote_reference(url: str) -> bool:
     """Check if online references are reachable."""
     try:
-        response = requests.head(url, timeout=5, verify=False)
+        response = send_head_request(url)
         if response.status_code >= 400:
             return False
     except Exception:
@@ -25,9 +47,25 @@ def is_valid_remote_reference(url: str) -> bool:
         return True
 
 
+def _is_network_path(link: str) -> bool:
+    """Check if Windows could resolve a link to a network share or device.
+
+    Accessing such a path could send the user's login hash to a remote server. The link has to be
+    checked as it was written, since shortened or joined paths can look harmless. The check does
+    not depend on the platform, so that all users get the same results.
+    """
+    parts = link.replace("\\", "/").split("/")
+    # Two leading slashes start a UNC or device path, "??" is an alternative device prefix
+    return (len(parts) > 2 and parts[0] == parts[1] == "") or "??" in parts
+
+
 def file_exists(origin_file_path: str, ref_file_path: str) -> bool:
     """Check if local file exists."""
     logger.info(f"Checking if file exists: {ref_file_path}")
+
+    if _is_network_path(ref_file_path):
+        logger.warning("Reference points to a network path. Skipping file access.")
+        return False
 
     file_exists = False
 
@@ -121,18 +159,31 @@ def file_exists(origin_file_path: str, ref_file_path: str) -> bool:
 
 def _header_exists(file_path: str, header: str) -> bool:
     """Check if Markdown header exists in the given file."""
+    # Use the real path, so that different spellings of a path share the same cache entry
+    return _normalize_header(header) in _get_normalized_headers(os.path.realpath(file_path))
+
+
+@lru_cache(maxsize=None)
+def _get_normalized_headers(file_path: str) -> frozenset[str]:
+    """Read all headers of a Markdown file. Cached, so that every file is only read once."""
+    if is_special_file(file_path):
+        logger.error(f"Not a regular file: {file_path}")
+        return frozenset()
     try:
         with open(file_path, "r", encoding="utf-8") as file:
-            content = file.read()
-            normalized_header = _normalize_header(header)
-            normalized_headers = [
-                _normalize_header(h) for h in re.findall(r"^#{1,6}\s+(.*)", content, re.MULTILINE)
-            ]
-            if normalized_header in normalized_headers:
-                return True
+            content = file.read(MAX_FILE_SIZE + 1)
     except FileNotFoundError:
         logger.error(f"File not found: {file_path}")
-    return False
+        return frozenset()
+    except (OSError, UnicodeDecodeError) as e:
+        logger.error(f"Could not read file {file_path}: {e}")
+        return frozenset()
+    if len(content) > MAX_FILE_SIZE:
+        logger.error(f"File is too large to check: {file_path}")
+        return frozenset()
+    return frozenset(
+        _normalize_header(h) for h in re.findall(r"^#{1,6}\s+(.*)", content, re.MULTILINE)
+    )
 
 
 def _normalize_header(header: str) -> str:
@@ -153,6 +204,10 @@ def is_valid_markdown_reference(ref: Reference) -> bool:
     Returns:
         bool: True if the reference is valid and reachable, False otherwise.
     """
+    if _is_network_path(ref.link.split("#", 1)[0]):
+        logger.warning("Reference points to a network path. Skipping file access.")
+        return False
+
     if ref.link.startswith("#"):
         logger.info("Reference is a header in the same Markdown file.")
         referenced_header = ref.link[1:]  # Remove leading `#`

@@ -62,5 +62,6 @@ and does not affect behavior:
 
 - Both `<!--` and `<!---` (triple-dash) syntax are supported.
 - Directives inside fenced code blocks (` ``` `) or inline code (`` ` ``) are **not** honored.
+- Reasons can have up to 1000 characters.
 - Block start/end markers should be placed on their own lines.
 - All reference types are affected: basic references, images, and inline links.
