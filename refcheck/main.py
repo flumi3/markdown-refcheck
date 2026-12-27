@@ -33,6 +33,7 @@ def format_reference(ref: Reference) -> str:
 class ReferenceChecker:
     def __init__(self) -> None:
         self.broken_references: List[BrokenReference] = []
+        self.unreadable_files: List[str] = []
 
     def check_references(self, references: list[Reference]):
         for ref in references:
@@ -94,8 +95,9 @@ class ReferenceChecker:
                 print(print_red(count_msg))
                 for broken_ref in self.broken_references:
                     print(format_reference(broken_ref))
-            else:
+            elif not self.unreadable_files:
                 print(print_green("\U0001f389 No broken references!"))
+            self._print_unreadable_files()
         else:
             # Normal mode: current behavior with headers and dividers
             print("\nReference check complete.")
@@ -106,10 +108,18 @@ class ReferenceChecker:
                 print(print_red(count_msg))
                 for broken_ref in self.broken_references:
                     ui_print(format_reference(broken_ref))
-            else:
+            elif not self.unreadable_files:
                 print(print_green("\U0001f389 No broken references!"))
+            self._print_unreadable_files()
 
             print("====================================================================")
+
+    def _print_unreadable_files(self):
+        if self.unreadable_files:
+            count_msg = f"[!] {len(self.unreadable_files)} files could not be read:"
+            print(print_red(count_msg))
+            for file in sorted(self.unreadable_files):
+                print(sanitize_output(file))
 
 
 def main() -> None:
@@ -147,13 +157,12 @@ def main() -> None:
 
     md_parser = MarkdownParser()
     checker = ReferenceChecker()
-    unreadable_files = False
 
     for file in markdown_files:
         ui_print("\n" + sanitize_output(f"[+] FILE: {file}"))
         references = md_parser.parse_markdown_file(file)
         if not references:
-            unreadable_files = True  # The parser already printed the reason
+            checker.unreadable_files.append(file)  # The parser already printed the reason
             continue
 
         basic_refs = references["basic_references"]
@@ -172,7 +181,7 @@ def main() -> None:
             ui_print("No references found.")
 
     checker.print_summary()
-    if checker.broken_references or unreadable_files:
+    if checker.broken_references or checker.unreadable_files:
         sys.exit(1)  # Exit with failure if broken references or unreadable files found
     else:
         sys.exit(0)  # Exit with success if no broken references
