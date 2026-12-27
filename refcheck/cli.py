@@ -59,6 +59,11 @@ def get_command_line_arguments() -> Namespace:
         help="Check remote references (HTTP/HTTPS links)",
     )  # type: ignore
     parser.add_argument(
+        "--insecure",
+        action="store_true",
+        help="Do not verify TLS certificates when checking remote references",
+    )  # type: ignore
+    parser.add_argument(
         "-q",
         "--quiet",
         action="store_true",

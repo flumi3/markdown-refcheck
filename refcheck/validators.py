@@ -2,20 +2,43 @@ import os
 import re
 import logging
 import requests
+from functools import lru_cache
 
 from refcheck.settings import settings
 from refcheck.parsers import Reference
-
-# Disable verify warnings for HTTPS requests
-requests.packages.urllib3.disable_warnings()  # type: ignore
+from refcheck.utils import MAX_FILE_SIZE, is_special_file
 
 logger = logging.getLogger()
+
+# On Windows, paths starting with two slashes or backslashes point to a network share or device
+NETWORK_PATH_PATTERN = re.compile(r"[\\/]{2}")
+
+
+def _no_auth(request: requests.PreparedRequest) -> requests.PreparedRequest:
+    """Leave a request without credentials.
+
+    Without an explicit auth handler, requests sends matching credentials from the user's .netrc
+    file to any host that a Markdown file links to.
+    """
+    return request
+
+
+def send_head_request(url: str) -> requests.Response:
+    """Request a remote reference without exposing the user's stored credentials."""
+    if settings.insecure:
+        requests.packages.urllib3.disable_warnings()  # type: ignore
+    try:
+        url_credentials = requests.utils.get_auth_from_url(url)  # e.g. https://user:password@host
+    except ValueError as e:
+        raise requests.exceptions.InvalidURL(e) from e
+    auth = url_credentials if any(url_credentials) else _no_auth
+    return requests.head(url, timeout=5, verify=not settings.insecure, auth=auth)
 
 
 def is_valid_remote_reference(url: str) -> bool:
     """Check if online references are reachable."""
     try:
-        response = requests.head(url, timeout=5, verify=False)
+        response = send_head_request(url)
         if response.status_code >= 400:
             return False
     except Exception:
@@ -39,6 +62,10 @@ def file_exists(origin_file_path: str, ref_file_path: str) -> bool:
         )
         relative_ref = ref_file_path[1:]  # Remove leading backslash
         logger.info(f"{ref_file_path} -> {relative_ref}")
+        if NETWORK_PATH_PATTERN.match(relative_ref):
+            # Accessing the path could send the user's Windows credentials to a remote server
+            logger.warning("Reference points to a network path. Skipping file access.")
+            return False
         if os.path.exists(relative_ref):
             file_exists = True
         else:
@@ -56,6 +83,10 @@ def file_exists(origin_file_path: str, ref_file_path: str) -> bool:
             logger.warning(
                 "Absolute references are not allowed. Use the --allow-absolute flag to allow them."
             )
+            return False
+
+        if NETWORK_PATH_PATTERN.match(ref_file_path):
+            logger.warning("Reference points to a network path. Skipping file access.")
             return False
 
         # First, test the file with the absolute path
@@ -121,18 +152,30 @@ def file_exists(origin_file_path: str, ref_file_path: str) -> bool:
 
 def _header_exists(file_path: str, header: str) -> bool:
     """Check if Markdown header exists in the given file."""
+    return _normalize_header(header) in _get_normalized_headers(file_path)
+
+
+@lru_cache(maxsize=128)
+def _get_normalized_headers(file_path: str) -> frozenset[str]:
+    """Read all headers of a Markdown file. Cached, since files are often referenced repeatedly."""
+    if is_special_file(file_path):
+        logger.error(f"Not a regular file: {file_path}")
+        return frozenset()
     try:
         with open(file_path, "r", encoding="utf-8") as file:
-            content = file.read()
-            normalized_header = _normalize_header(header)
-            normalized_headers = [
-                _normalize_header(h) for h in re.findall(r"^#{1,6}\s+(.*)", content, re.MULTILINE)
-            ]
-            if normalized_header in normalized_headers:
-                return True
+            content = file.read(MAX_FILE_SIZE + 1)
     except FileNotFoundError:
         logger.error(f"File not found: {file_path}")
-    return False
+        return frozenset()
+    except (OSError, UnicodeDecodeError) as e:
+        logger.error(f"Could not read file {file_path}: {e}")
+        return frozenset()
+    if len(content) > MAX_FILE_SIZE:
+        logger.error(f"File is too large to check: {file_path}")
+        return frozenset()
+    return frozenset(
+        _normalize_header(h) for h in re.findall(r"^#{1,6}\s+(.*)", content, re.MULTILINE)
+    )
 
 
 def _normalize_header(header: str) -> str:

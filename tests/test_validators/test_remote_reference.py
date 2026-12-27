@@ -13,7 +13,7 @@ class TestIsValidRemoteReference:
         result = is_valid_remote_reference("https://www.example.com")
         assert result is True
         mock_http_success.assert_called_once_with(
-            "https://www.example.com", timeout=5, verify=False
+            "https://www.example.com", timeout=5, verify=True, auth=mock.ANY
         )
 
     def test_valid_remote_reference_301(self, mock_http_301):
@@ -63,7 +63,9 @@ class TestIsValidRemoteReference:
         """Test remote reference with HTTP (not HTTPS)."""
         result = is_valid_remote_reference("http://www.example.com")
         assert result is True
-        mock_http_success.assert_called_once_with("http://www.example.com", timeout=5, verify=False)
+        mock_http_success.assert_called_once_with(
+            "http://www.example.com", timeout=5, verify=True, auth=mock.ANY
+        )
 
     def test_remote_reference_with_path(self, mock_http_success):
         """Test remote reference with URL path."""
@@ -93,8 +95,9 @@ class TestIsValidRemoteReference:
             _, kwargs = mock_request.call_args
             assert kwargs["timeout"] == 5
 
-    def test_remote_reference_verify_disabled(self):
-        """Test that SSL verification is disabled."""
+    def test_remote_reference_insecure_disables_verification(self, mock_settings_remote):
+        """Test that SSL verification is only disabled by the insecure setting."""
+        mock_settings_remote.insecure = True
         with mock.patch("requests.head") as mock_request:
             mock_response = mock.Mock()
             mock_response.status_code = 200

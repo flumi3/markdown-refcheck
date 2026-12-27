@@ -11,6 +11,7 @@ class Settings:
             self._paths = []
             self._verbose = False
             self._check_remote = False
+            self._insecure = False
             self._no_color = False
             self._allow_absolute = False
             self._quiet = False
@@ -22,13 +23,14 @@ class Settings:
             self._paths = args.paths
             self._verbose = args.verbose
             self._check_remote = args.check_remote
+            self._insecure = args.insecure
             self._no_color = args.no_color
             self._allow_absolute = args.allow_absolute
             self._quiet = args.quiet
             self._exclude = args.exclude
 
     def __str__(self) -> str:
-        return f"Settings(paths={self.paths}, verbose={self.verbose}, check_remote={self.check_remote}, no_color={self.no_color}, allow_absolute={self.allow_absolute}, exclude={self.exclude})"
+        return f"Settings(paths={self.paths}, verbose={self.verbose}, check_remote={self.check_remote}, insecure={self.insecure}, no_color={self.no_color}, allow_absolute={self.allow_absolute}, exclude={self.exclude})"
 
     def is_valid(self) -> bool:
         try:
@@ -49,6 +51,11 @@ class Settings:
     @property
     def check_remote(self) -> bool:
         return self._check_remote
+
+    @property
+    def insecure(self) -> bool:
+        """Return True when TLS certificates should not be verified."""
+        return self._insecure
 
     @property
     def no_color(self) -> bool:

@@ -4,6 +4,14 @@ import pytest
 import requests
 from unittest import mock
 
+from refcheck.validators import _get_normalized_headers
+
+
+@pytest.fixture(autouse=True)
+def clear_header_cache():
+    """Prevent cached headers from leaking between tests."""
+    _get_normalized_headers.cache_clear()
+
 
 # ============================================================================
 # Settings Fixtures
@@ -28,6 +36,7 @@ def mock_settings_default():
             mock_settings.paths = []
             mock_settings.verbose = False
             mock_settings.check_remote = False
+            mock_settings.insecure = False
             mock_settings.no_color = True
             mock_settings.allow_absolute = False
             mock_settings.exclude = []
@@ -42,6 +51,7 @@ def mock_settings_remote():
         mock_settings.paths = []
         mock_settings.verbose = False
         mock_settings.check_remote = True
+        mock_settings.insecure = False
         mock_settings.no_color = True
         mock_settings.allow_absolute = False
         mock_settings.exclude = []
@@ -79,6 +89,7 @@ def mock_settings_verbose():
             mock_settings.paths = []
             mock_settings.verbose = True
             mock_settings.check_remote = False
+            mock_settings.insecure = False
             mock_settings.no_color = True
             mock_settings.allow_absolute = False
             mock_settings.exclude = []

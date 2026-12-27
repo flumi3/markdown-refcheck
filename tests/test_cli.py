@@ -18,6 +18,7 @@ class TestGetCommandLineArguments:
             assert args.paths == ["file.md"]
             assert args.exclude == []
             assert args.check_remote is False
+            assert args.insecure is False
             assert args.no_color is False
             assert args.verbose is False
             assert args.allow_absolute is False
@@ -64,6 +65,13 @@ class TestGetCommandLineArguments:
         with mock.patch.object(sys, "argv", test_args):
             args = get_command_line_arguments()
             assert args.check_remote is True
+
+    def test_cli_insecure_flag(self):
+        """Test CLI with --insecure flag."""
+        test_args = ["refcheck", "file.md", "--check-remote", "--insecure"]
+        with mock.patch.object(sys, "argv", test_args):
+            args = get_command_line_arguments()
+            assert args.insecure is True
 
     def test_cli_no_color_flag(self):
         """Test CLI with --no-color flag."""
