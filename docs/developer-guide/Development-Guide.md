@@ -89,13 +89,20 @@ poetry run pytest -k "test_header"
 
 ## Release Process
 
-Automated via GitHub Actions on push to `main`:
+Automated via GitHub Actions on push to `main` (see
+[`ci-cd.yml`](../../.github/workflows/ci-cd.yml)):
 
-1. `python-semantic-release` analyzes commit messages
-2. Version bumped based on commit types (see
-   [CONTRIBUTING.md](../../CONTRIBUTING.md#commit-convention))
-3. `CHANGELOG.md` updated, git tag created
-4. Package built and published to PyPI
+1. **`build`** — `python-semantic-release` determines the next version from the commit types (see
+   [CONTRIBUTING.md](../../CONTRIBUTING.md#commit-convention)) and builds the package. If no release
+   is needed, the remaining jobs are skipped.
+2. **`tag`** — Updates the version and `CHANGELOG.md`, then pushes the release commit and tag. Needs
+   approval. Fails without publishing anything if `main` has changed since the build.
+3. **`publish`** — Uploads the built package to PyPI. Needs approval.
+4. **`github-release`** — Creates the GitHub release with the package files.
+
+If a job fails, re-run only the failed jobs. The release tools are pinned with hashes in
+`.github/release/requirements.txt`. To update them, change `requirements.in` and run the command
+described there.
 
 Version tracked in: `pyproject.toml`, `README.md` (pre-commit hook ref).
 

@@ -1,0 +1,5 @@
+# Tools of the release pipeline. After changing this file, regenerate requirements.txt:
+# uv pip compile requirements.in --generate-hashes --python-version 3.12 --python-platform x86_64-manylinux_2_28 -o requirements.txt
+python-semantic-release==9.21.0
+build==1.6.1
+poetry-core==2.5.0
