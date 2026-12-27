@@ -59,4 +59,6 @@ def test_header_exists_file_not_found(mock_logger, mock_file):
 
     # Assert
     assert result is False
-    mock_logger.assert_called_once_with("File not found: missing.md")
+    mock_logger.assert_called_once()
+    assert mock_logger.call_args.args[0].startswith("File not found: ")
+    assert mock_logger.call_args.args[0].endswith("missing.md")

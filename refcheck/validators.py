@@ -10,9 +10,6 @@ from refcheck.utils import MAX_FILE_SIZE, is_special_file
 
 logger = logging.getLogger()
 
-# On Windows, paths starting with two slashes or backslashes point to a network share or device
-NETWORK_PATH_PATTERN = re.compile(r"[\\/]{2}")
-
 
 def _no_auth(request: requests.PreparedRequest) -> requests.PreparedRequest:
     """Leave a request without credentials.
@@ -29,10 +26,12 @@ def send_head_request(url: str) -> requests.Response:
         requests.packages.urllib3.disable_warnings()  # type: ignore
     try:
         url_credentials = requests.utils.get_auth_from_url(url)  # e.g. https://user:password@host
-    except ValueError as e:
+        auth = url_credentials if any(url_credentials) else _no_auth
+        return requests.head(url, timeout=5, verify=not settings.insecure, auth=auth)
+    except requests.exceptions.RequestException:
+        raise
+    except ValueError as e:  # Some malformed URLs are not handled by requests
         raise requests.exceptions.InvalidURL(e) from e
-    auth = url_credentials if any(url_credentials) else _no_auth
-    return requests.head(url, timeout=5, verify=not settings.insecure, auth=auth)
 
 
 def is_valid_remote_reference(url: str) -> bool:
@@ -48,9 +47,25 @@ def is_valid_remote_reference(url: str) -> bool:
         return True
 
 
+def _is_network_path(link: str) -> bool:
+    """Check if Windows could resolve a link to a network share or device.
+
+    Accessing such a path could send the user's login hash to a remote server. The link has to be
+    checked as it was written, since shortened or joined paths can look harmless. The check does
+    not depend on the platform, so that all users get the same results.
+    """
+    parts = link.replace("\\", "/").split("/")
+    # Two leading slashes start a UNC or device path, "??" is an alternative device prefix
+    return (len(parts) > 2 and parts[0] == parts[1] == "") or "??" in parts
+
+
 def file_exists(origin_file_path: str, ref_file_path: str) -> bool:
     """Check if local file exists."""
     logger.info(f"Checking if file exists: {ref_file_path}")
+
+    if _is_network_path(ref_file_path):
+        logger.warning("Reference points to a network path. Skipping file access.")
+        return False
 
     file_exists = False
 
@@ -62,10 +77,6 @@ def file_exists(origin_file_path: str, ref_file_path: str) -> bool:
         )
         relative_ref = ref_file_path[1:]  # Remove leading backslash
         logger.info(f"{ref_file_path} -> {relative_ref}")
-        if NETWORK_PATH_PATTERN.match(relative_ref):
-            # Accessing the path could send the user's Windows credentials to a remote server
-            logger.warning("Reference points to a network path. Skipping file access.")
-            return False
         if os.path.exists(relative_ref):
             file_exists = True
         else:
@@ -83,10 +94,6 @@ def file_exists(origin_file_path: str, ref_file_path: str) -> bool:
             logger.warning(
                 "Absolute references are not allowed. Use the --allow-absolute flag to allow them."
             )
-            return False
-
-        if NETWORK_PATH_PATTERN.match(ref_file_path):
-            logger.warning("Reference points to a network path. Skipping file access.")
             return False
 
         # First, test the file with the absolute path
@@ -152,12 +159,13 @@ def file_exists(origin_file_path: str, ref_file_path: str) -> bool:
 
 def _header_exists(file_path: str, header: str) -> bool:
     """Check if Markdown header exists in the given file."""
-    return _normalize_header(header) in _get_normalized_headers(file_path)
+    # Use the real path, so that different spellings of a path share the same cache entry
+    return _normalize_header(header) in _get_normalized_headers(os.path.realpath(file_path))
 
 
-@lru_cache(maxsize=128)
+@lru_cache(maxsize=None)
 def _get_normalized_headers(file_path: str) -> frozenset[str]:
-    """Read all headers of a Markdown file. Cached, since files are often referenced repeatedly."""
+    """Read all headers of a Markdown file. Cached, so that every file is only read once."""
     if is_special_file(file_path):
         logger.error(f"Not a regular file: {file_path}")
         return frozenset()
@@ -196,6 +204,10 @@ def is_valid_markdown_reference(ref: Reference) -> bool:
     Returns:
         bool: True if the reference is valid and reachable, False otherwise.
     """
+    if _is_network_path(ref.link):
+        logger.warning("Reference points to a network path. Skipping file access.")
+        return False
+
     if ref.link.startswith("#"):
         logger.info("Reference is a header in the same Markdown file.")
         referenced_header = ref.link[1:]  # Remove leading `#`

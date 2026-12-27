@@ -31,7 +31,9 @@ refcheck [OPTIONS] [PATH ...]
 
 ## Limits
 
-- Links to Windows network shares are never opened and are reported as broken.
+- Links that Windows could resolve to a network share or device, such as links that start with two
+  slashes or backslashes, are never opened and are reported as broken on all platforms.
+- A `.refcheckignore` file that is a symbolic link is not used.
 - Only regular files of up to 10 million characters are read.
 
 ## Exit Codes
