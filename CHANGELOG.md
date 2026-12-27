@@ -1,6 +1,392 @@
 # CHANGELOG
 
 
+## v0.7.0 (2026-12-27)
+
+### Chores
+
+- Fix remaining Dependabot advisories (js-yaml, pypi-publish action)
+  ([#128](https://github.com/flumi3/markdown-refcheck/pull/128),
+  [`f432b69`](https://github.com/flumi3/markdown-refcheck/commit/f432b698dc5f5172cf06bdcc2b7a507ae4f0b95d))
+
+* ci: bump pypa/gh-action-pypi-publish to v1.14.2
+
+Fixes GHSA-vxmw-7h4f-hqxh (expression injection in set-repo-and-ref step).
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+
+* chore(deps-dev): override js-yaml to ^5.4.2
+
+markdownlint-cli pins js-yaml to ~5.2.1, which blocks Dependabot from reaching the patched 5.4.1
+  (GHSA-r3ph-w7gj-g6xm).
+
+---------
+
+Co-authored-by: Claude Sonnet 5.5 <noreply@anthropic.com>
+
+- **deps**: Bump certifi ([#130](https://github.com/flumi3/markdown-refcheck/pull/130),
+  [`6be1a91`](https://github.com/flumi3/markdown-refcheck/commit/6be1a91c029335de88ae1b27408f11b54d9bc5e4))
+
+Bumps the pip group with 1 update in the / directory:
+  [certifi](https://github.com/certifi/python-certifi).
+
+Updates `certifi` from 2024.8.30 to 2026.10.19 -
+  [Commits](https://github.com/certifi/python-certifi/compare/2024.08.30...2026.10.19)
+
+--- updated-dependencies: - dependency-name: certifi dependency-version: 2026.10.19
+
+dependency-type: indirect
+
+dependency-group: pip ...
+
+Signed-off-by: dependabot[bot] <support@github.com>
+
+Co-authored-by: dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>
+
+- **deps**: Bump gitpython in the pip group across 1 directory
+  ([#122](https://github.com/flumi3/markdown-refcheck/pull/122),
+  [`4bb4c48`](https://github.com/flumi3/markdown-refcheck/commit/4bb4c482e3539bc348e14c6a2e0925293e9d5583))
+
+Bumps the pip group with 1 update in the / directory:
+  [gitpython](https://github.com/gitpython-developers/GitPython).
+
+Updates `gitpython` from 3.1.44 to 3.1.54 - [Release
+  notes](https://github.com/gitpython-developers/GitPython/releases) -
+  [Changelog](https://github.com/gitpython-developers/GitPython/blob/main/CHANGES) -
+  [Commits](https://github.com/gitpython-developers/GitPython/compare/3.1.44...3.1.54)
+
+--- updated-dependencies: - dependency-name: gitpython dependency-version: 3.1.54
+
+dependency-type: indirect
+
+dependency-group: pip ...
+
+Signed-off-by: dependabot[bot] <support@github.com>
+
+Co-authored-by: dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>
+
+- **deps**: Bump gitpython in the pip group across 1 directory
+  ([#124](https://github.com/flumi3/markdown-refcheck/pull/124),
+  [`610dd8a`](https://github.com/flumi3/markdown-refcheck/commit/610dd8a8b17c813b83ea3634340e04844730ce6e))
+
+Bumps the pip group with 1 update in the / directory:
+  [gitpython](https://github.com/gitpython-developers/GitPython).
+
+Updates `gitpython` from 3.1.54 to 3.1.58 - [Release
+  notes](https://github.com/gitpython-developers/GitPython/releases) -
+  [Changelog](https://github.com/gitpython-developers/GitPython/blob/main/CHANGES) -
+  [Commits](https://github.com/gitpython-developers/GitPython/compare/3.1.54...3.1.58)
+
+--- updated-dependencies: - dependency-name: gitpython dependency-version: 3.1.58
+
+dependency-type: indirect
+
+dependency-group: pip ...
+
+Signed-off-by: dependabot[bot] <support@github.com>
+
+Co-authored-by: dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>
+
+- **deps**: Bump pypa/gh-action-pypi-publish
+  ([#134](https://github.com/flumi3/markdown-refcheck/pull/134),
+  [`111e3be`](https://github.com/flumi3/markdown-refcheck/commit/111e3bea3a96bb6e55942015deb8141deb046f0d))
+
+Bumps the github_actions group with 1 update in the /.github/workflows directory:
+  [pypa/gh-action-pypi-publish](https://github.com/pypa/gh-action-pypi-publish).
+
+Updates `pypa/gh-action-pypi-publish` from 1.14.2 to 1.14.3 - [Release
+  notes](https://github.com/pypa/gh-action-pypi-publish/releases) -
+  [Commits](https://github.com/pypa/gh-action-pypi-publish/compare/v1.14.2...v1.14.3)
+
+--- updated-dependencies: - dependency-name: pypa/gh-action-pypi-publish dependency-version: 1.14.3
+
+dependency-type: direct:production
+
+dependency-group: github_actions ...
+
+Signed-off-by: dependabot[bot] <support@github.com>
+
+Co-authored-by: dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>
+
+- **deps**: Bump re2js ([#133](https://github.com/flumi3/markdown-refcheck/pull/133),
+  [`cca31a5`](https://github.com/flumi3/markdown-refcheck/commit/cca31a544540bef3cb4c48b143e5d3f7b7d9f589))
+
+Bumps the npm_and_yarn group with 1 update in the / directory:
+  [re2js](https://github.com/le0pard/re2js).
+
+Updates `re2js` from 2.8.6 to 2.9.1 - [Release notes](https://github.com/le0pard/re2js/releases) -
+  [Commits](https://github.com/le0pard/re2js/compare/2.8.6...2.9.1)
+
+--- updated-dependencies: - dependency-name: re2js dependency-version: 2.9.1
+
+dependency-type: indirect
+
+dependency-group: npm_and_yarn ...
+
+Signed-off-by: dependabot[bot] <support@github.com>
+
+Co-authored-by: dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>
+
+- **deps**: Bump smol-toml ([#132](https://github.com/flumi3/markdown-refcheck/pull/132),
+  [`f8d014b`](https://github.com/flumi3/markdown-refcheck/commit/f8d014b97d162e9cc2ac9c5bb6e4abac3cb03d73))
+
+Bumps the npm_and_yarn group with 1 update in the / directory:
+  [smol-toml](https://github.com/squirrelchat/smol-toml).
+
+Updates `smol-toml` from 1.7.1 to 1.9.1 - [Release
+  notes](https://github.com/squirrelchat/smol-toml/releases) -
+  [Commits](https://github.com/squirrelchat/smol-toml/compare/v1.7.1...v1.9.1)
+
+--- updated-dependencies: - dependency-name: smol-toml dependency-version: 1.9.1
+
+dependency-type: indirect
+
+dependency-group: npm_and_yarn ...
+
+Signed-off-by: dependabot[bot] <support@github.com>
+
+Co-authored-by: dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>
+
+- **deps**: Bump the npm_and_yarn group across 1 directory with 2 updates
+  ([#123](https://github.com/flumi3/markdown-refcheck/pull/123),
+  [`bdb506f`](https://github.com/flumi3/markdown-refcheck/commit/bdb506f3a5dc91a52ae2a038e67c70915533c67c))
+
+Bumps the npm_and_yarn group with 1 update in the / directory:
+  [js-yaml](https://github.com/nodeca/js-yaml).
+
+Updates `js-yaml` from 4.2.0 to 5.2.2 -
+  [Changelog](https://github.com/nodeca/js-yaml/blob/master/CHANGELOG.md) -
+  [Commits](https://github.com/nodeca/js-yaml/compare/4.2.0...5.2.2)
+
+Updates `linkify-it` from 5.0.1 to 5.0.2 -
+  [Changelog](https://github.com/markdown-it/linkify-it/blob/master/CHANGELOG.md) -
+  [Commits](https://github.com/markdown-it/linkify-it/compare/5.0.1...5.0.2)
+
+--- updated-dependencies: - dependency-name: js-yaml dependency-version: 5.2.2
+
+dependency-type: indirect
+
+dependency-group: npm_and_yarn
+
+- dependency-name: linkify-it dependency-version: 5.0.2
+
+dependency-group: npm_and_yarn ...
+
+Signed-off-by: dependabot[bot] <support@github.com>
+
+Co-authored-by: dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>
+
+- **deps**: Bump the pip group across 1 directory with 2 updates
+  ([#127](https://github.com/flumi3/markdown-refcheck/pull/127),
+  [`4539fbc`](https://github.com/flumi3/markdown-refcheck/commit/4539fbcde52408e0133ec31fe3dc7751473fc9d2))
+
+Bumps the pip group with 2 updates in the / directory: [urllib3](https://github.com/urllib3/urllib3)
+  and [virtualenv](https://github.com/pypa/virtualenv).
+
+Updates `urllib3` from 2.7.0 to 2.8.0 - [Release notes](https://github.com/urllib3/urllib3/releases)
+  - [Changelog](https://github.com/urllib3/urllib3/blob/main/CHANGES.rst) -
+  [Commits](https://github.com/urllib3/urllib3/compare/2.7.0...2.8.0)
+
+Updates `virtualenv` from 20.36.1 to 21.7.13 - [Release
+  notes](https://github.com/pypa/virtualenv/releases) -
+  [Changelog](https://github.com/pypa/virtualenv/blob/main/docs/changelog.rst) -
+  [Commits](https://github.com/pypa/virtualenv/compare/20.36.1...21.7.13)
+
+--- updated-dependencies: - dependency-name: urllib3 dependency-version: 2.8.0
+
+dependency-type: indirect
+
+dependency-group: pip
+
+- dependency-name: virtualenv dependency-version: 21.7.13
+
+dependency-group: pip ...
+
+Signed-off-by: dependabot[bot] <support@github.com>
+
+Co-authored-by: dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>
+
+- **deps**: Bump the pip group across 1 directory with 2 updates
+  ([#131](https://github.com/flumi3/markdown-refcheck/pull/131),
+  [`d6180a6`](https://github.com/flumi3/markdown-refcheck/commit/d6180a6d470b5f5036cdc318ccf60b737864bb8e))
+
+Bumps the pip group with 2 updates in the / directory:
+  [gitpython](https://github.com/gitpython-developers/GitPython) and
+  [virtualenv](https://github.com/pypa/virtualenv).
+
+Updates `gitpython` from 3.1.62 to 3.2.1 - [Release
+  notes](https://github.com/gitpython-developers/GitPython/releases) -
+  [Changelog](https://github.com/gitpython-developers/GitPython/blob/main/doc/source/changes.rst) -
+  [Commits](https://github.com/gitpython-developers/GitPython/compare/3.1.62...3.2.1)
+
+Updates `virtualenv` from 21.7.13 to 21.14.13 - [Release
+  notes](https://github.com/pypa/virtualenv/releases) -
+  [Changelog](https://github.com/pypa/virtualenv/blob/main/docs/changelog.rst) -
+  [Commits](https://github.com/pypa/virtualenv/compare/21.7.13...21.14.13)
+
+--- updated-dependencies: - dependency-name: gitpython dependency-version: 3.2.1
+
+dependency-type: indirect
+
+dependency-group: pip
+
+- dependency-name: virtualenv dependency-version: 21.14.13
+
+dependency-group: pip ...
+
+Signed-off-by: dependabot[bot] <support@github.com>
+
+Co-authored-by: dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>
+
+- **deps**: Bump the pip group across 1 directory with 3 updates
+  ([#125](https://github.com/flumi3/markdown-refcheck/pull/125),
+  [`5083a93`](https://github.com/flumi3/markdown-refcheck/commit/5083a93991eaccd8279428fe95fc54504e851d2e))
+
+Bumps the pip group with 3 updates in the / directory:
+  [gitpython](https://github.com/gitpython-developers/GitPython),
+  [jinja2](https://github.com/pallets/jinja) and [pygments](https://github.com/pygments/pygments).
+
+Updates `gitpython` from 3.1.58 to 3.1.62 - [Release
+  notes](https://github.com/gitpython-developers/GitPython/releases) -
+  [Changelog](https://github.com/gitpython-developers/GitPython/blob/main/CHANGES) -
+  [Commits](https://github.com/gitpython-developers/GitPython/compare/3.1.58...3.1.62)
+
+Updates `jinja2` from 3.1.5 to 3.1.6 - [Release notes](https://github.com/pallets/jinja/releases) -
+  [Changelog](https://github.com/pallets/jinja/blob/main/CHANGES.rst) -
+  [Commits](https://github.com/pallets/jinja/compare/3.1.5...3.1.6)
+
+Updates `pygments` from 2.19.1 to 2.20.0 - [Release
+  notes](https://github.com/pygments/pygments/releases) -
+  [Changelog](https://github.com/pygments/pygments/blob/master/CHANGES) -
+  [Commits](https://github.com/pygments/pygments/compare/2.19.1...2.20.0)
+
+--- updated-dependencies: - dependency-name: gitpython dependency-version: 3.1.62
+
+dependency-type: indirect
+
+dependency-group: pip
+
+- dependency-name: jinja2 dependency-version: 3.1.6
+
+- dependency-name: pygments dependency-version: 2.20.0
+
+dependency-group: pip ...
+
+Signed-off-by: dependabot[bot] <support@github.com>
+
+Co-authored-by: dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>
+
+- **deps-dev**: Bump brace-expansion ([#121](https://github.com/flumi3/markdown-refcheck/pull/121),
+  [`1f0e4e4`](https://github.com/flumi3/markdown-refcheck/commit/1f0e4e4e48f7f17a4d1e3d956ee1ec7240490344))
+
+- **deps-dev**: Bump markdown-it ([#129](https://github.com/flumi3/markdown-refcheck/pull/129),
+  [`b08c68a`](https://github.com/flumi3/markdown-refcheck/commit/b08c68acbee1343b8551a21839b4442219350db3))
+
+Bumps the npm_and_yarn group with 1 update in the / directory:
+  [markdown-it](https://github.com/markdown-it/markdown-it).
+
+Updates `markdown-it` from 14.3.2 to 14.3.3 -
+  [Changelog](https://github.com/markdown-it/markdown-it/blob/14.3.3/CHANGELOG.md) -
+  [Commits](https://github.com/markdown-it/markdown-it/compare/14.3.2...14.3.3)
+
+--- updated-dependencies: - dependency-name: markdown-it dependency-version: 14.3.3
+
+dependency-type: indirect
+
+dependency-group: npm_and_yarn ...
+
+Signed-off-by: dependabot[bot] <support@github.com>
+
+Co-authored-by: dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>
+
+- **deps-dev**: Bump the npm_and_yarn group across 1 directory with 2 updates
+  ([#126](https://github.com/flumi3/markdown-refcheck/pull/126),
+  [`2b51b9f`](https://github.com/flumi3/markdown-refcheck/commit/2b51b9f236fcf6e9e46c2dc7a7475e3f166b4c84))
+
+Bumps the npm_and_yarn group with 2 updates in the / directory:
+  [brace-expansion](https://github.com/juliangruber/brace-expansion) and
+  [markdown-it](https://github.com/markdown-it/markdown-it).
+
+Updates `brace-expansion` from 5.0.8 to 5.0.12 - [Release
+  notes](https://github.com/juliangruber/brace-expansion/releases) -
+  [Commits](https://github.com/juliangruber/brace-expansion/compare/v5.0.8...v5.0.12)
+
+Updates `markdown-it` from 14.3.0 to 14.3.2 -
+  [Changelog](https://github.com/markdown-it/markdown-it/blob/14.3.2/CHANGELOG.md) -
+  [Commits](https://github.com/markdown-it/markdown-it/compare/14.3.0...14.3.2)
+
+--- updated-dependencies: - dependency-name: brace-expansion dependency-version: 5.0.12
+
+dependency-type: indirect
+
+dependency-group: npm_and_yarn
+
+- dependency-name: markdown-it dependency-version: 14.3.2
+
+dependency-group: npm_and_yarn ...
+
+Signed-off-by: dependabot[bot] <support@github.com>
+
+Co-authored-by: dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>
+
+### Continuous Integration
+
+- Generate one coverage report after the Python matrix passes
+  ([#135](https://github.com/flumi3/markdown-refcheck/pull/135),
+  [`e04da47`](https://github.com/flumi3/markdown-refcheck/commit/e04da476c58f1a5f09fde7a1399ef10c581a75b8))
+
+- Prevent shell injection through pull request titles
+  ([#136](https://github.com/flumi3/markdown-refcheck/pull/136),
+  [`457aa06`](https://github.com/flumi3/markdown-refcheck/commit/457aa062b891f92f7b00f98c529d94592dc33a68))
+
+The PR title was interpolated directly into a shell script, so a title containing $(...) was
+  executed on the runner. The workflow also ran on pull_request_target, which bypasses the approval
+  required for first-time contributors.
+
+Pass the title through an environment variable, handle title edits with the pull_request trigger,
+  and limit the workflow token to read access.
+
+Co-authored-by: Claude Opus 5.6 <noreply@anthropic.com>
+
+### Features
+
+- Handle untrusted Markdown files safely
+  ([#137](https://github.com/flumi3/markdown-refcheck/pull/137),
+  [`1a6903a`](https://github.com/flumi3/markdown-refcheck/commit/1a6903a8fc872adb4aabb431c69398ad4e0ffb3a))
+
+* fix(deps): require requests 2.33.0 or later
+
+Older versions are affected by CVE-2024-47081 and CVE-2026-25645.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+
+* fix: handle untrusted Markdown files safely
+
+- Do not access Windows network paths, which could leak login hashes - Do not send .netrc
+  credentials to remote references - Verify TLS certificates and add --insecure to opt out - Escape
+  control characters and CI commands in the output - Only read regular files and limit their size -
+  Parse crafted files in linear time - Report unreadable files with exit code 1 instead of a
+  traceback
+
+* feat: list unreadable files in the summary
+
+Files that could not be read are listed at the end, and the success message is no longer printed for
+  them.
+
+* fix: close remaining gaps in handling untrusted files
+
+- Check links for Windows network paths before any file access - Do not follow a .refcheckignore
+  file that is a symbolic link - Do not crash on malformed URLs or unreadable .refcheckignore files
+  - Read every linked file only once, however its path is written - Sanitize the printed search
+  directory and zero-width characters
+
+* fix: do not treat header anchors as network paths
+
+---------
+
+Co-authored-by: Claude Opus 5.6 <noreply@anthropic.com>
+
+
 ## v0.6.2 (2026-06-30)
 
 ### Bug Fixes
