@@ -90,22 +90,25 @@ jobs:
     uses: ./.github/workflows/lint-and-test.yml
     with:
       python-version: "3.10"
-    secrets: inherit
 
   test-py311:
     uses: ./.github/workflows/lint-and-test.yml
     with:
       python-version: "3.11"
-    secrets: inherit
 
   test-py312:
     uses: ./.github/workflows/lint-and-test.yml
     with:
       python-version: "3.12"
-    secrets: inherit
 
   test-py313:
     uses: ./.github/workflows/lint-and-test.yml
     with:
       python-version: "3.13"
-    secrets: inherit
+
+  coverage:
+    needs: [test-py310, test-py311, test-py312, test-py313]
+    uses: ./.github/workflows/lint-and-test.yml
+    with:
+      python-version: "3.12"
+      coverage-only: true

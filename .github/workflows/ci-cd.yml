@@ -18,10 +18,16 @@ jobs:
     uses: ./.github/workflows/lint-and-test.yml
     with:
       python-version: ${{ matrix.python-version }}
-    secrets: inherit
+
+  coverage:
+    needs: lint-and-test
+    uses: ./.github/workflows/lint-and-test.yml
+    with:
+      python-version: "3.12"
+      coverage-only: true
 
   deploy:
-    needs: lint-and-test
+    needs: coverage
     runs-on: ubuntu-latest
     environment:
       name: pypi
