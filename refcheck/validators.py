@@ -204,7 +204,7 @@ def is_valid_markdown_reference(ref: Reference) -> bool:
     Returns:
         bool: True if the reference is valid and reachable, False otherwise.
     """
-    if _is_network_path(ref.link):
+    if _is_network_path(ref.link.split("#", 1)[0]):
         logger.warning("Reference points to a network path. Skipping file access.")
         return False
 

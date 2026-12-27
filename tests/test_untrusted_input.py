@@ -104,6 +104,11 @@ class TestNetworkPaths:
     def test_other_links_are_not_network_paths(self, link):
         assert _is_network_path(link) is False
 
+    def test_header_is_not_part_of_the_path(self, tmp_path):
+        (tmp_path / "a.md").write_text("# q/??/x")
+        ref = make_reference("a.md#q/??/x", file_path=str(tmp_path / "file.md"))
+        assert is_valid_markdown_reference(ref) is True
+
     def test_files_on_a_network_share_can_still_be_checked(self):
         with mock.patch("os.path.exists", return_value=True) as mock_exists:
             assert file_exists(r"//server/repo/file.md", "other.md") is True
