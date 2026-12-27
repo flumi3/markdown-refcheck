@@ -2,14 +2,23 @@ name: Lint and Test
 
 on:
   workflow_dispatch:
+    inputs:
+      python-version:
+        type: string
+        default: "3.12"
+      coverage-only:
+        description: Run the coverage check instead of lint and plain tests
+        type: boolean
+        default: false
   workflow_call:
     inputs:
       python-version:
         required: true
         type: string
-    secrets:
-      CODECOV_TOKEN:
-        required: false
+      coverage-only:
+        description: Run only the coverage check after all Python versions pass
+        type: boolean
+        default: false
 
 jobs:
   lint-and-test:
@@ -41,30 +50,22 @@ jobs:
         run: poetry install --no-interaction
 
       - name: Run CI Quality Checks
+        if: ${{ !inputs.coverage-only }}
         run: make ci-qa
 
-      - name: Run Tests with Coverage
-        run: |
-          poetry run pytest --cov=refcheck --cov-report=xml --cov-report=html --cov-report=term-missing --cov-fail-under=80
+      - name: Run tests
+        if: ${{ !inputs.coverage-only }}
+        run: poetry run pytest
 
-      - name: Check Coverage Threshold
-        run: |
-          poetry run coverage report --fail-under=80
-
-      # - name: Upload coverage to Codecov
-      #   if: inputs.python-version == '3.12'
-      #   uses: codecov/codecov-action@v4
-      #   with:
-      #     files: ./coverage.xml
-      #     fail_ci_if_error: true
-      #     verbose: true
-      #   env:
-      #     CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+      - name: Run tests with coverage
+        if: inputs.coverage-only
+        run: make test-coverage
 
       - name: Upload coverage HTML report
-        if: inputs.python-version == '3.12'
+        if: inputs.coverage-only
         uses: actions/upload-artifact@v4
         with:
           name: coverage-report
           path: htmlcov/
+          if-no-files-found: error
           retention-days: 7
