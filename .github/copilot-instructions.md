@@ -109,6 +109,8 @@ def mock_settings_absolute_path():
 
 - Semantic versioning via `python-semantic-release` (Angular commit convention)
 - Version tracked in: `pyproject.toml`, `README.md` (pre-commit hook ref)
+- Release jobs are split by permission, actions are pinned to commit hashes, and release tools are
+  pinned in `.github/release/requirements.txt`
 - Commitizen enforces conventional commits
 - Pre-commit hooks: commit-msg validation + pre-push QA checks
 
