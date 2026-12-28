@@ -47,7 +47,8 @@ make help            # Show all available commands
   `inline_links`.
 - **`validators.py`** — `file_exists()` handles relative, Windows backslash, and absolute paths.
   `is_valid_markdown_reference()` validates `.md` files and header anchors. Remote checks use
-  `send_head_request()`, which verifies TLS certificates and never sends `.netrc` credentials.
+  `send_head_request()`, which verifies TLS certificates, never sends `.netrc` credentials and
+  limits the total time per link.
 - **`settings.py`** — Properties only (no setters), initialized once from CLI args. Returns empty
   defaults when running under pytest.
 

@@ -4,11 +4,15 @@ import http.server
 import logging
 import ntpath
 import os
+import socket
+import subprocess
+import sys
 import threading
 import time
 from unittest import mock
 
 import pytest
+import requests
 
 from refcheck.log_conf import SanitizingFormatter, setup_logging
 from refcheck.main import ReferenceChecker, main
@@ -176,6 +180,72 @@ class TestRemoteCredentials:
             checker.check_references([make_reference("https://example.com", is_remote=True)])
         assert len(checker.broken_references) == 1
         assert "--insecure" in caplog.text
+
+
+class TestSlowServer:
+    """A server that keeps sending data slowly never triggers the timeout of requests."""
+
+    @pytest.fixture
+    def slow_server(self, monkeypatch):
+        monkeypatch.setenv("NO_PROXY", "127.0.0.1")
+        stop = threading.Event()
+
+        def drip(connection):
+            with connection:
+                try:
+                    connection.sendall(b"HTTP/1.1 200 OK\r\nX-Slow: ")
+                    while not stop.wait(0.05):
+                        connection.sendall(b"a")
+                except OSError:
+                    pass  # The client is gone
+
+        def serve(listener):
+            while True:
+                try:
+                    connection, _ = listener.accept()
+                except OSError:
+                    return  # The listener is closed
+                threading.Thread(target=drip, args=(connection,), daemon=True).start()
+
+        with socket.create_server(("127.0.0.1", 0)) as listener:
+            threading.Thread(target=serve, args=(listener,), daemon=True).start()
+            yield f"http://127.0.0.1:{listener.getsockname()[1]}/"
+            stop.set()
+
+    def test_request_stops_at_the_deadline(self, slow_server, monkeypatch):
+        monkeypatch.setattr("refcheck.validators.REMOTE_DEADLINE", 0.5)
+        start = time.monotonic()
+        with pytest.raises(requests.exceptions.Timeout):
+            send_head_request(slow_server)
+        assert 0.5 <= time.monotonic() - start < 4
+
+    def test_checker_reports_slow_server_as_broken(self, slow_server, monkeypatch):
+        monkeypatch.setattr("refcheck.validators.REMOTE_DEADLINE", 0.5)
+        checker = ReferenceChecker()
+        with mock.patch("refcheck.main.settings") as mock_settings:
+            mock_settings.check_remote = True
+            checker.check_references([make_reference(slow_server, is_remote=True)])
+        assert [ref.link for ref in checker.broken_references] == [slow_server]
+
+    def test_abandoned_request_does_not_delay_the_exit(self, slow_server, tmp_path):
+        """Run the real command, since waiting for threads happens when the process exits."""
+        file = tmp_path / "file.md"
+        file.write_text(f"[x]({slow_server})")
+        script = (
+            "import refcheck.main, refcheck.validators\n"
+            "refcheck.validators.REMOTE_DEADLINE = 0.5\n"
+            "refcheck.main.main()\n"
+        )
+        # With these variables, pytest-cov imports pytest, and refcheck then ignores its arguments
+        env = {k: v for k, v in os.environ.items() if not k.startswith("COV_CORE")}
+        result = subprocess.run(
+            [sys.executable, "-c", script, str(file), "--check-remote"],
+            env=env,
+            capture_output=True,
+            timeout=20,
+        )
+        assert result.returncode == 1
+        assert b"1 broken references found" in result.stdout
 
 
 class TestOutput:

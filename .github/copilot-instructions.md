@@ -35,8 +35,8 @@ anchors. It's a CLI tool distributed via PyPI, designed for CI/CD integration an
   - Absolute (`/file.md`) - requires `--allow-absolute` flag, searches up directory tree
 - `is_valid_markdown_reference()`: Validates `.md` files and header anchors (e.g.,
   `file.md#section`)
-- Remote checks use `send_head_request()` with 5s timeout, which verifies TLS certificates (unless
-  `--insecure` is set) and never sends `.netrc` credentials
+- Remote checks use `send_head_request()` with 5s timeout and a 15s total limit, which verifies TLS
+  certificates (unless `--insecure` is set) and never sends `.netrc` credentials
 
 **Settings Singleton ([settings.py](../refcheck/settings.py))**
 
