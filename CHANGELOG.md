@@ -1,6 +1,33 @@
 # CHANGELOG
 
 
+## v0.7.1 (2026-12-28)
+
+### Bug Fixes
+
+- Limit the total time for checking a remote reference
+  ([#139](https://github.com/flumi3/markdown-refcheck/pull/139),
+  [`9fbec8b`](https://github.com/flumi3/markdown-refcheck/commit/9fbec8b37f66a9486db929e11262ab2d18af91b7))
+
+The timeout of requests only limits each single wait for data. A server that sends its response a
+  few bytes at a time could block --check-remote for hours. Give up after 15 seconds in total and
+  report the reference as broken.
+
+Co-authored-by: Claude Opus 5.6 <noreply@anthropic.com>
+
+### Continuous Integration
+
+- Harden the release pipeline ([#138](https://github.com/flumi3/markdown-refcheck/pull/138),
+  [`4862d37`](https://github.com/flumi3/markdown-refcheck/commit/4862d37b5a6bdb0ff0e288dac7d0f9e4004155ff))
+
+- Split the release into jobs that only have the permissions they need - Pin actions to commit
+  hashes and release tools to package hashes - Limit the token of the test workflow to read access -
+  Attach the package files when the GitHub release is created, since immutable releases cannot be
+  changed afterwards - Let Dependabot update the pinned actions once a month
+
+Co-authored-by: Claude Opus 5.6 <noreply@anthropic.com>
+
+
 ## v0.7.0 (2026-12-27)
 
 ### Chores
