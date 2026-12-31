@@ -23,8 +23,12 @@ REFCHECK_IGNORE_END_PATTERN = re.compile(r"<!---?\s*refcheck-ignore-end" + _IGNO
 
 
 # Basic Markdown references
-BASIC_REFERENCE_PATTERN = re.compile(r"!*\[(?P<text>[^\]]+)\]\((?P<link>[^)]+)\)")  # []() and ![]()
-BASIC_IMAGE_PATTERN = re.compile(r"!\[(?P<text>[^(){}\[\]]+)\]\((?P<link>[^(){}\[\]]+)\)")  # ![]()
+# Match a linked image as the label before the plain text alternative can
+# mistake the image destination for the outer link. Images are checked separately.
+BASIC_REFERENCE_PATTERN = re.compile(
+    r"!*\[(?P<text>!\[[^(){}\[\]]*\]\([^(){}\[\]]+\)|[^\]]+)\]\((?P<link>[^)]+)\)"
+)
+BASIC_IMAGE_PATTERN = re.compile(r"!\[(?P<text>[^(){}\[\]]*)\]\((?P<link>[^(){}\[\]]+)\)")  # ![]()
 
 # Inline Links - <http://example.com>
 INLINE_LINK_PATTERN = re.compile(r"<(?P<link>(?:https?://|mailto:)[^>]+)>")
@@ -386,7 +390,7 @@ class MarkdownParser:
         end = text.rfind(")") + 1
         pos = 0
         while (close := text.find("](", pos, end)) != -1:
-            # The link text cannot contain "]" and must have at least one character
+            # Try the opening bracket before the first ](, including for a linked image.
             segment_start = max(text.rfind("]", pos, close) + 1, pos)
             start = text.find("[", segment_start, close - 1)
             match = None

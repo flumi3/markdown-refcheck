@@ -42,6 +42,22 @@ class TestMarkdownParser:
         assert basic_images[1].link == "image2.jpg"
         assert basic_images[1].line_number == 3
 
+    def test_images_with_empty_alt_text(self, temp_markdown_file):
+        content = "# Header\n![](decoration.png)\n`![](example.png)`"
+        result = MarkdownParser().parse_markdown_file(temp_markdown_file(content))
+
+        assert result["basic_references"] == []
+        (image,) = result["basic_images"]
+        assert image.link == "decoration.png"
+        assert image.line_number == 2
+
+    def test_linked_image_with_empty_alt_text(self, temp_markdown_file):
+        content = "[![](badge.png)](guide.md) [more](next.md)"
+        result = MarkdownParser().parse_markdown_file(temp_markdown_file(content))
+
+        assert [ref.link for ref in result["basic_images"]] == ["badge.png"]
+        assert [ref.link for ref in result["basic_references"]] == ["guide.md", "next.md"]
+
     def test_parse_markdown_file_inline_links(self, temp_markdown_file):
         """Test parsing inline links <url>."""
         content = """# Test
