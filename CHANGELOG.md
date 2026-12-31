@@ -1,6 +1,88 @@
 # CHANGELOG
 
 
+## v0.7.2 (2026-12-31)
+
+### Bug Fixes
+
+- **parser**: Check images with empty alt text
+  ([#143](https://github.com/flumi3/markdown-refcheck/pull/143),
+  [`767be99`](https://github.com/flumi3/markdown-refcheck/commit/767be99cf58f2b6e5fa4143c70cc638bb0ea771c))
+
+### Chores
+
+- **deps**: Bump the actions group with 7 updates
+  ([#140](https://github.com/flumi3/markdown-refcheck/pull/140),
+  [`5dab8b8`](https://github.com/flumi3/markdown-refcheck/commit/5dab8b8c145a4b3fcdd007a5a952c4417aaa8404))
+
+Bumps the actions group with 7 updates:
+
+| Package | From | To | | --- | --- | --- | |
+  [actions/checkout](https://github.com/actions/checkout) | `4.4.0` | `7.0.1` | |
+  [actions/setup-python](https://github.com/actions/setup-python) | `5.6.0` | `7.1.0` | |
+  [actions/setup-node](https://github.com/actions/setup-node) | `4.4.0` | `7.2.0` | |
+  [actions/upload-artifact](https://github.com/actions/upload-artifact) | `4.6.2` | `7.0.2` | |
+  [actions/download-artifact](https://github.com/actions/download-artifact) | `4.3.0` | `8.0.2` | |
+  [actions/cache](https://github.com/actions/cache) | `4.3.0` | `6.1.0` | |
+  [actions/github-script](https://github.com/actions/github-script) | `7.1.0` | `9.0.0` |
+
+Updates `actions/checkout` from 4.4.0 to 7.0.1 - [Release
+  notes](https://github.com/actions/checkout/releases) -
+  [Changelog](https://github.com/actions/checkout/blob/main/CHANGELOG.md) -
+  [Commits](https://github.com/actions/checkout/compare/11d5960a326750d5838078e36cf38b85af677262...3d3c42e5aac5ba805825da76410c181273ba90b1)
+
+Updates `actions/setup-python` from 5.6.0 to 7.1.0 - [Release
+  notes](https://github.com/actions/setup-python/releases) -
+  [Commits](https://github.com/actions/setup-python/compare/a26af69be951a213d495a4c3e4e4022e16d87065...6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+
+Updates `actions/setup-node` from 4.4.0 to 7.2.0 - [Release
+  notes](https://github.com/actions/setup-node/releases) -
+  [Commits](https://github.com/actions/setup-node/compare/49933ea5288caeca8642d1e84afbd3f7d6820020...8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce)
+
+Updates `actions/upload-artifact` from 4.6.2 to 7.0.2 - [Release
+  notes](https://github.com/actions/upload-artifact/releases) -
+  [Commits](https://github.com/actions/upload-artifact/compare/ea165f8d65b6e75b540449e92b4886f43607fa02...cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+
+Updates `actions/download-artifact` from 4.3.0 to 8.0.2 - [Release
+  notes](https://github.com/actions/download-artifact/releases) -
+  [Commits](https://github.com/actions/download-artifact/compare/d3f86a106a0bac45b974a628896c90dbdf5c8093...9000827ccba6bdab643e8b6fd33ac0654aef8333)
+
+Updates `actions/cache` from 4.3.0 to 6.1.0 - [Release
+  notes](https://github.com/actions/cache/releases) -
+  [Changelog](https://github.com/actions/cache/blob/main/RELEASES.md) -
+  [Commits](https://github.com/actions/cache/compare/0057852bfaa89a56745cba8c7296529d2fc39830...55cc8345863c7cc4c66a329aec7e433d2d1c52a9)
+
+Updates `actions/github-script` from 7.1.0 to 9.0.0 - [Release
+  notes](https://github.com/actions/github-script/releases) -
+  [Commits](https://github.com/actions/github-script/compare/f28e40c7f34bde8b3046d885e986cb6290c5673b...3a2844b7e9c422d3c10d287c895573f7108da1b3)
+
+--- updated-dependencies: - dependency-name: actions/checkout dependency-version: 7.0.1
+
+dependency-type: direct:production
+
+update-type: version-update:semver-major
+
+dependency-group: actions
+
+- dependency-name: actions/setup-python dependency-version: 7.1.0
+
+- dependency-name: actions/setup-node dependency-version: 7.2.0
+
+- dependency-name: actions/upload-artifact dependency-version: 7.0.2
+
+- dependency-name: actions/download-artifact dependency-version: 8.0.2
+
+- dependency-name: actions/cache dependency-version: 6.1.0
+
+- dependency-name: actions/github-script dependency-version: 9.0.0
+
+dependency-group: actions ...
+
+Signed-off-by: dependabot[bot] <support@github.com>
+
+Co-authored-by: dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>
+
+
 ## v0.7.1 (2026-12-28)
 
 ### Bug Fixes
